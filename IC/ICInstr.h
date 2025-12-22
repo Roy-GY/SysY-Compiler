@@ -35,5 +35,5 @@ public:
 
     void setIndex();
 
-    void translateMips(std::ofstream& outputFile) const;
+    ICInstr* translateMips(std::ofstream& outputFile) const;
 };

@@ -8,7 +8,7 @@ enum class ICInstrType {
 
     GlobalArrayDefine,
     ArrayDefine,
-    ConstArrayDefine,
+    StoreArray,
 
     FuncDefineStart,
     FuncVoidDefineStart,

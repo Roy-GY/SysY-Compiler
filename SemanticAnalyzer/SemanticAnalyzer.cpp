@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cassert>
 
-SemanticAnalyzer::SemanticAnalyzer(Parser &parser, std::ofstream &output1, std::ofstream &output2): output1(output1), output2(output2) {
+SemanticAnalyzer::SemanticAnalyzer(Parser &parser, std::ofstream &output1, std::ofstream &output2, std::ofstream &output3): output1(output1), output2(output2), output3(output3) {
     this->root = parser.getRoot();
     level = 0;
     rootSymbolTable = new SymbolTable(++level, nullptr);
@@ -1481,12 +1481,53 @@ void SemanticAnalyzer::outputIC() {
     }
 }
 
+void SemanticAnalyzer::outputMips() {
+    this->output3 << ".data" << std::endl;
+
+    for (const auto& i: this->globalInstrs) {
+        ICInstr* instr = i->translateMips(this->output3);
+        if (instr != nullptr) {
+            this->arrayInstrs.push_back(instr);
+        }
+    }
+    for (const auto& i: this->strInstrs) {
+        i->translateMips(this->output3);
+    }
+
+    this->output3 << std::endl;
+    this->output3 << ".text" << std::endl;
+    this->output3 << std::endl;
+    for (const auto& i: this->arrayInstrs) {
+        i->translateMips(this->output3);
+    }
+    this->output3 << std::endl;
+    this->output3 << "\tjal main" << std::endl;
+    this->output3 << "\tj end" << std::endl;
+    this->output3 << std::endl;
+
+    for (int a = 0; a < this->icInstrs.size(); a++) {
+        const auto& i = this->icInstrs[a];
+        if (a > 0 && i->getInstrType() == ICInstrType::FuncDefineEnd &&
+            this->icInstrs[a - 1]->getInstrType() != ICInstrType::FuncReturnWithoutValue && this->icInstrs[a - 1]->getInstrType() != ICInstrType::FuncReturnWithValue) {
+            i->translateMips(this->output3);
+            this->output3 << "\tjr $ra" << std::endl;
+        }
+        else {
+            i->translateMips(this->output3);
+        }
+    }
+    this->output3 << std::endl;
+    this->output3 << "end:" << std::endl;
+    this->output3 << "\tli $v0 10" << std::endl;
+    this->output3 << "\tsyscall" << std::endl;
+}
+
 void SemanticAnalyzer::allocIndex() {
     for (int i = 0; i < this->icInstrs.size(); i++) {
         while (this->icInstrs[i]->getInstrType() != ICInstrType::FuncDefineStart
                 && this->icInstrs[i]->getInstrType() != ICInstrType::MainFuncStart
                 && this->icInstrs[i]->getInstrType() != ICInstrType::FuncVoidDefineStart) i++;
-        (new ICItem())->resetIndexCounter();
+        //(new ICItem())->resetIndexCounter();
         while (this->icInstrs[i]->getInstrType() != ICInstrType::FuncDefineEnd && this->icInstrs[i]->getInstrType() != ICInstrType::MainFuncEnd) {
             ICInstr* instr = this->icInstrs[i];
             instr->setIndex();

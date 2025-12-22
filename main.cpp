@@ -10,13 +10,14 @@ int main() {
         throw std::runtime_error("ERROR IN OPENING FILE 'testfile.txt'!");
     std::ofstream output1("llvm_ir.txt");
     std::ofstream output2("error.txt");
+    std::ofstream output3("mips.txt");
     Lexer lexer(input, output2);
     lexer.processInput();
 
     Parser parser(lexer, output1, output2);
     parser.parse();
 
-    SemanticAnalyzer semantic_analyzer(parser, output1, output2);
+    SemanticAnalyzer semantic_analyzer(parser, output1, output2, output3);
     semantic_analyzer.checkCompUnit();
 
     //ERROR
@@ -70,6 +71,7 @@ int main() {
     else {
         //semantic_analyzer.output();
         semantic_analyzer.outputIC();
+        semantic_analyzer.outputMips();
     }
 
     return 0;

@@ -19,6 +19,7 @@ class SemanticAnalyzer {
 private:
     std::ofstream& output1;
     std::ofstream& output2;
+    std::ofstream& output3;
     Node* root;
     std::vector<char> wrongReason;
     std::vector<int> wrongLine;
@@ -28,6 +29,7 @@ private:
     int level;
     std::vector<ICInstr*> icInstrs;
     std::vector<ICInstr*> globalInstrs;
+    std::vector<ICInstr*> arrayInstrs;
     std::vector<ICInstr*> strInstrs;
     
     // 循环控制流相关变量
@@ -96,7 +98,7 @@ private:
     std::pair<bool, int> evaluateConstantExpression(Node* expr);
 
 public:
-    SemanticAnalyzer(Parser &parser, std::ofstream& output1, std::ofstream& output2);
+    SemanticAnalyzer(Parser &parser, std::ofstream& output1, std::ofstream& output2, std::ofstream& output3);
 
     void checkCompUnit();
 
@@ -105,6 +107,8 @@ public:
     void output();
 
     void outputIC();
+
+    void outputMips();
 
     void allocIndex();
 

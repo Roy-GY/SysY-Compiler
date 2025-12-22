@@ -1,22 +1,22 @@
 #include "ICItem.h"
 //数字
-ICItem::ICItem(const std::string& value): isNum(true), value(value), identifier(""), isGlobal(false), type(ICItemType::Number), length(0), isPointer(false), index(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
+ICItem::ICItem(const std::string& value): isNum(true), value(value), identifier(""), isGlobal(false), type(ICItemType::Number), length(0), isPointer(false), index(-1), mipsIndex(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
 //临时中间量 需要分配index
-ICItem::ICItem(): isNum(false), value(""), identifier(""), isGlobal(false), type(ICItemType::Tmp), length(0), isPointer(false), index(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
+ICItem::ICItem(): isNum(false), value(""), identifier(""), isGlobal(false), type(ICItemType::Tmp), length(0), isPointer(false), index(-1), mipsIndex(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
 //标识符 非全局时需要分配index
-ICItem::ICItem(const std::string& identifier, bool isGlobal): isNum(false), value(""), identifier(identifier), isGlobal(isGlobal), type(ICItemType::Identifier), length(0), isPointer(false), index(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
+ICItem::ICItem(const std::string& identifier, bool isGlobal): isNum(false), value(""), identifier(identifier), isGlobal(isGlobal), type(ICItemType::Identifier), length(0), isPointer(false), index(-1), mipsIndex(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
 //常量
-ICItem::ICItem(const std::string& identifier, const std::string& value, bool isGlobal): isNum(false), value(value), identifier(identifier), isGlobal(isGlobal), type(ICItemType::ConstIdentifier), length(0), isPointer(false), index(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
+ICItem::ICItem(const std::string& identifier, const std::string& value, bool isGlobal): isNum(false), value(value), identifier(identifier), isGlobal(isGlobal), type(ICItemType::ConstIdentifier), length(0), isPointer(false), index(-1), mipsIndex(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
 //字符串 全局时需要分配index
-ICItem::ICItem(bool isStr, const std::string& str): isNum(false), value(str), identifier(""), isGlobal(false), index(generateStringIndex()), type(ICItemType::String), length(0), isPointer(false), isBool(false), initVals(std::vector<ICItem*>({})) {}    
+ICItem::ICItem(bool isStr, const std::string& str): isNum(false), value(str), identifier(""), isGlobal(false), index(generateStringIndex()), mipsIndex(-1), type(ICItemType::String), length(0), isPointer(false), isBool(false), initVals(std::vector<ICItem*>({})) {}    
 //数组
-ICItem::ICItem(const std::string& identifier, bool isGlobal, int length): isNum(false), value(""), identifier(identifier), isGlobal(isGlobal), type(ICItemType::Array), length(length), isPointer(false), index(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
+ICItem::ICItem(const std::string& identifier, bool isGlobal, int length): isNum(false), value(""), identifier(identifier), isGlobal(isGlobal), type(ICItemType::Array), length(length), isPointer(false), index(-1), mipsIndex(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
 //常量数组 非全局时需要分配index
-ICItem::ICItem(const std::string& identifier, bool isGlobal, int length, std::vector<ICItem*>& initVals): isNum(false), value(""), identifier(identifier), isGlobal(isGlobal), type(ICItemType::ConstArray), length(length), isPointer(false), index(-1), isBool(false), initVals(initVals) {}
+ICItem::ICItem(const std::string& identifier, bool isGlobal, int length, std::vector<ICItem*>& initVals): isNum(false), value(""), identifier(identifier), isGlobal(isGlobal), type(ICItemType::ConstArray), length(length), isPointer(false), index(-1), mipsIndex(-1), isBool(false), initVals(initVals) {}
 //指针（函数参数数组）非全局时需要分配index
-ICItem::ICItem(const std::string& identifier, bool isGlobal, bool isPointer): isNum(false), value(""), identifier(identifier), isGlobal(isGlobal), type(ICItemType::Pointer), length(0), isPointer(isPointer), index(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
+ICItem::ICItem(const std::string& identifier, bool isGlobal, bool isPointer): isNum(false), value(""), identifier(identifier), isGlobal(isGlobal), type(ICItemType::Pointer), length(0), isPointer(isPointer), index(-1), mipsIndex(-1), isBool(false), initVals(std::vector<ICItem*>({})) {}
 //i1 需要分配index
-ICItem::ICItem(bool isBool): isNum(false), value(""), identifier(""), isGlobal(false), type(ICItemType::Bool), length(0), isPointer(false), index(-1), isBool(isBool), initVals(std::vector<ICItem*>({})) {}
+ICItem::ICItem(bool isBool): isNum(false), value(""), identifier(""), isGlobal(false), type(ICItemType::Bool), length(0), isPointer(false), index(-1), mipsIndex(-1), isBool(isBool), initVals(std::vector<ICItem*>({})) {}
 
 // 获取数组长度
 int ICItem::getLength() const {
@@ -31,6 +31,7 @@ bool ICItem::isPtr() const {
 // 静态索引计数器，移到函数外部以便可以被重置
 static int indexCounter = 0;
 static int stringIndexCounter = 0;
+static int mipsIndexCounter = 1;
 
 void ICItem::generateIndex() {
     index = indexCounter++;
@@ -75,6 +76,35 @@ std::string ICItem::getOutputFormat() const {
 // 实现重置索引计数器的静态函数
 void ICItem::resetIndexCounter() {
     indexCounter = 0;
+}
+
+int ICItem::getMipsIndex() {
+    if (mipsIndex == -1) {
+        setMipsIndex();
+    }
+    return mipsIndex;
+}
+
+void ICItem::setMipsIndex() {
+    if (mipsIndex == -1 && (this->type == ICItemType::Identifier || this->type == ICItemType::Pointer || this->type == ICItemType::ConstIdentifier)) {
+        this->mipsIndex = mipsIndexCounter + 1;
+        mipsIndexCounter += 2;
+    }
+    else {
+        this->mipsIndex = mipsIndexCounter++;
+    }
+}
+
+void ICItem::setParamMipsIndex() {
+    this->mipsIndex = mipsIndexCounter++;
+}
+
+int ICItem::getCurrMipsIndex() const {
+    return mipsIndexCounter;
+}
+
+void ICItem::resetMipsIndex(int n) {
+    mipsIndexCounter = n;
 }
 
 void ICItem::setIndex() {

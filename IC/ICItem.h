@@ -17,6 +17,7 @@ private:
     const std::string identifier;
     const bool isGlobal;
     int index;
+    int mipsIndex;
     const int length;
     const bool isPointer;
     const ICItemType type;
@@ -26,6 +27,9 @@ private:
     int generateStringIndex() const;
     
     void generateIndex();
+
+    void setMipsIndex();
+
 
 public:
     ICItem();
@@ -63,11 +67,20 @@ public:
     // 重置索引计数器
     static void resetIndexCounter();
 
+    // 重置MIPS索引计数器
+    static void resetMipsIndex(int n);
+
     int getLength() const;
 
     bool isPtr() const;
     
     void setIndex();
+
+    int getMipsIndex();
+
+    void setParamMipsIndex();
+
+    int getCurrMipsIndex() const;
 
     bool isBoolType() const;
 
