@@ -11,6 +11,7 @@ enum class ICItemType {
     ConstArray,
     Pointer,
     Bool,
+    BasicBlock
 };
 
 #endif // ICITEMTYPE_H

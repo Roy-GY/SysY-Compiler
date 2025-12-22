@@ -18,6 +18,7 @@ private:
     const bool isGlobal;
     int index;
     int mipsIndex;
+    int blockIndex;
     const int length;
     const bool isPointer;
     const ICItemType type;
@@ -30,6 +31,7 @@ private:
 
     void setMipsIndex();
 
+    void generateBlockIndex();
 
 public:
     ICItem();
@@ -49,6 +51,8 @@ public:
     ICItem(const std::string& identifier, bool isGlobal, bool isPointer);
 
     ICItem(bool isBool);
+
+    ICItem(ICItemType t);
 
     bool isNumber() const;
 
@@ -85,6 +89,8 @@ public:
     bool isBoolType() const;
 
     std::vector<ICItem*> getInitVals() const;
+
+    int getBlockIndex() const;
 };
 
 #endif // ICITEM_H

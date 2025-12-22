@@ -517,8 +517,8 @@ void SemanticAnalyzer::checkStmt(Node* stmt, int returnType, bool inFor) {
         //'if' '(' Cond ')' Stmt [ 'else' Stmt ]
         if (stmt->getChildren()[0]->getTokenType() == TokenType::IFTK) {
             if (stmt->getChildren().size() == 5) {
-                ICItem* thenBlock = new ICItem();
-                ICItem* followBlock = new ICItem();
+                ICItem* thenBlock = new ICItem(ICItemType::BasicBlock);
+                ICItem* followBlock = new ICItem(ICItemType::BasicBlock);
                 checkCond(stmt->getChildren()[2], thenBlock, followBlock);
                 //then
                 this->blockTerminated = false;
@@ -533,9 +533,9 @@ void SemanticAnalyzer::checkStmt(Node* stmt, int returnType, bool inFor) {
             }
             else {
                 assert(stmt->getChildren().size() == 7);
-                ICItem* thenBlock = new ICItem();
-                ICItem* elseBlock = new ICItem();
-                ICItem* followBlock = new ICItem();
+                ICItem* thenBlock = new ICItem(ICItemType::BasicBlock);
+                ICItem* elseBlock = new ICItem(ICItemType::BasicBlock);
+                ICItem* followBlock = new ICItem(ICItemType::BasicBlock);
                 checkCond(stmt->getChildren()[2], thenBlock, elseBlock);
                 //then
                 this->blockTerminated = false;
@@ -559,10 +559,10 @@ void SemanticAnalyzer::checkStmt(Node* stmt, int returnType, bool inFor) {
         //'for' '(' [ForStmt] ';' [Cond] ';' [ForStmt] ')' Stmt // h
         else if (stmt->getChildren()[0]->getTokenType() == TokenType::FORTK) {
             // 创建for循环所需的基本块
-            ICItem* condBlock = new ICItem();
-            ICItem* loopBodyBlock = new ICItem();
-            ICItem* updateBlock = new ICItem();
-            ICItem* exitBlock = new ICItem();
+            ICItem* condBlock = new ICItem(ICItemType::BasicBlock);
+            ICItem* loopBodyBlock = new ICItem(ICItemType::BasicBlock);
+            ICItem* updateBlock = new ICItem(ICItemType::BasicBlock);
+            ICItem* exitBlock = new ICItem(ICItemType::BasicBlock);
 
 
             // 按顺序处理for循环的各个部分，根据语法结构区分初始化语句、条件和更新语句
@@ -1243,7 +1243,7 @@ void SemanticAnalyzer::checkLAndExp(Node* lAndExp, ICItem* trueBlock, ICItem* fa
     }
     else {
         assert(lAndExp->getChildren().size() == 3);
-        ICItem* eqExpBlock = new ICItem();
+        ICItem* eqExpBlock = new ICItem(ICItemType::BasicBlock);
         checkLAndExp(lAndExp->getChildren()[0], eqExpBlock, falseBlock);
         this->icInstrs.push_back(new ICInstr(ICInstrType::DeclareBasicBlock, eqExpBlock));
         ICItem* cmp = checkEqExp(lAndExp->getChildren()[2]);
@@ -1274,7 +1274,7 @@ void SemanticAnalyzer::checkLOrExp(Node* lOrExp, ICItem* trueBlock, ICItem* fals
     }
     else {
         assert(lOrExp->getChildren().size() == 3);
-        ICItem* lAndExpBlock = new ICItem();
+        ICItem* lAndExpBlock = new ICItem(ICItemType::BasicBlock);
         checkLOrExp(lOrExp->getChildren()[0], trueBlock, lAndExpBlock);
         this->icInstrs.push_back(new ICInstr(ICInstrType::DeclareBasicBlock, lAndExpBlock));
         checkLAndExp(lOrExp->getChildren()[2], trueBlock, falseBlock);
@@ -1527,7 +1527,7 @@ void SemanticAnalyzer::allocIndex() {
         while (this->icInstrs[i]->getInstrType() != ICInstrType::FuncDefineStart
                 && this->icInstrs[i]->getInstrType() != ICInstrType::MainFuncStart
                 && this->icInstrs[i]->getInstrType() != ICInstrType::FuncVoidDefineStart) i++;
-        //(new ICItem())->resetIndexCounter();
+        (new ICItem())->resetIndexCounter();
         while (this->icInstrs[i]->getInstrType() != ICInstrType::FuncDefineEnd && this->icInstrs[i]->getInstrType() != ICInstrType::MainFuncEnd) {
             ICInstr* instr = this->icInstrs[i];
             instr->setIndex();

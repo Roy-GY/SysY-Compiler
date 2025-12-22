@@ -327,12 +327,15 @@ void ICInstr::setIndex() {
     }    
 }
 
+static std::string currFunc = "";
+
 ICInstr* ICInstr::translateMips(std::ofstream& outputFile) const {
     outputFile << "#";
     this->output(outputFile);
     if (this->instrType == ICInstrType::MainFuncStart) {
         outputFile << "main:" << std::endl;
         this->funcCalled->resetMipsIndex(1);
+        currFunc = "main";
     }
     else if (this->instrType == ICInstrType::MainFuncEnd) {
         
@@ -505,6 +508,7 @@ ICInstr* ICInstr::translateMips(std::ofstream& outputFile) const {
     //FuncDefineStart, FuncVoidDefineStart, FuncDefineEnd
     else if (this->instrType == ICInstrType::FuncDefineStart || this->instrType == ICInstrType::FuncVoidDefineStart) {
         outputFile << this->funcCalled->getIdentifier() << ":" << std::endl;
+        currFunc = this->funcCalled->getIdentifier();
         this->funcCalled->resetMipsIndex(1);
         for (int i = 0; i < this->funcParams.size(); i++) {
             funcParams[i]->setParamMipsIndex();
@@ -637,7 +641,7 @@ ICInstr* ICInstr::translateMips(std::ofstream& outputFile) const {
     }
     //DeclareBasicBlock
     else if (this->instrType == ICInstrType::DeclareBasicBlock) {
-        outputFile << "_" << this->operator1->getIndex() << ":" << std::endl;
+        outputFile << currFunc << "_" << this->operator1->getBlockIndex() << ":" << std::endl;
     }
     //CmpEq
     else if (this->instrType == ICInstrType::CmpEq) {
@@ -779,12 +783,12 @@ ICInstr* ICInstr::translateMips(std::ofstream& outputFile) const {
     //Br
     else if (this->instrType == ICInstrType::Br) {
         if (this->operator2 == nullptr && this->operator3 == nullptr) {
-            outputFile << "\t" << "j _" << this->operator1->getIndex() << std::endl;
+            outputFile << "\t" << "j " << currFunc << "_" << this->operator1->getBlockIndex() << std::endl;
         }
         else {       
             outputFile << "\tlw $k0 -" << this->operator1->getMipsIndex() * 4 << "($sp)" << std::endl;
-            outputFile << "\tbne $k0 $zero _" << this->operator2->getIndex() << std::endl;
-            outputFile << "\t" << "j _" << this->operator3->getIndex() << std::endl;
+            outputFile << "\tbne $k0 $zero " << currFunc << "_" << this->operator2->getBlockIndex() << std::endl;
+            outputFile << "\t" << "j " << currFunc << "_" << this->operator3->getBlockIndex() << std::endl;
         }
     }
     //Zext
