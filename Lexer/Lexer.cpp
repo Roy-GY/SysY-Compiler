@@ -85,6 +85,7 @@ void Lexer::processLine(const std::string& line, const int lineNumber) {
             //多行注释
             else if (line[i + 1] == '*') {
                 this->multiLineAnnotation = true;
+                i++;
                 continue;
             }
             //除号
