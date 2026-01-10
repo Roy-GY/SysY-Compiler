@@ -188,9 +188,11 @@ void SemanticAnalyzer::checkVarDef(Node* varDef, const bool isStatic) {
         this->wrongLine.push_back(varDef->getChildren()[0]->getLineNumber());
     }
     //Ident '[' ConstExp ']'
+    int arraySize = 0;
     if (varDef->getChildren().size() > 1 && varDef->getChildren()[1]->getTokenType() == TokenType::LBRACK) {
         // 为数组变量创建ICItem对象
         auto [isConstant, value] = evaluateConstantExpression(varDef->getChildren()[2]);
+        arraySize = value;
         // 静态数组无论在全局还是局部，都应设置为全局存储
         if (this->currSymbolTable->getParent() == nullptr) {
             varItem = new ICItem(name, true, isConstant ? value : -1);
@@ -278,11 +280,16 @@ void SemanticAnalyzer::checkVarDef(Node* varDef, const bool isStatic) {
                 this->globalInstrs.push_back(new ICInstr(ICInstrType::GlobalArrayDefine, varItem, initVals));
             }
             else {
-                for (int i = 0; i < initVals.size(); i++) {
+                for (int i = 0; i < arraySize; i++) {
                     ICItem* tmp = new ICItem();
                     ICItem* arrayNum = new ICItem(std::to_string(i));
                     this->icInstrs.push_back(new ICInstr(ICInstrType::ArrayGet, tmp, varItem, arrayNum));
-                    this->icInstrs.push_back(new ICInstr(ICInstrType::Store, tmp, initVals[i]));
+                    if (i < initVals.size()) {
+                        this->icInstrs.push_back(new ICInstr(ICInstrType::Store, tmp, initVals[i]));
+                    }
+                    else {
+                        this->icInstrs.push_back(new ICInstr(ICInstrType::Store, tmp, new ICItem(std::string("0"))));
+                    }
                 }
             }
             return;
