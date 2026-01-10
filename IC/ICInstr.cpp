@@ -573,7 +573,7 @@ ICInstr* ICInstr::translateMips(std::ofstream& outputFile) const {
         std::string originalStr = this->operator1->getValue();
         std::string escapedStr = escapeStringMips(originalStr);
 
-        outputFile << "\tstr" << (this->operator1->getIndex() == 0 ? "" : std::to_string(this->operator1->getIndex())) << ": .asciiz \"" << escapedStr << "\"" << std::endl;
+        outputFile << "\tstr_" << (this->operator1->getIndex() == 0 ? "" : std::to_string(this->operator1->getIndex())) << ": .asciiz \"" << escapedStr << "\"" << std::endl;
     }
     //PrintInt, PrintStr
     else if (this->instrType == ICInstrType::PrintInt) {
@@ -590,7 +590,7 @@ ICInstr* ICInstr::translateMips(std::ofstream& outputFile) const {
         outputFile << "\tsyscall" << std::endl;
     }
     else if (this->instrType == ICInstrType::PrintStr) {
-        outputFile << "\tla $a0 str" << (this->operator1->getIndex() == 0 ? "" : std::to_string(this->operator1->getIndex())) << std::endl;
+        outputFile << "\tla $a0 str_" << (this->operator1->getIndex() == 0 ? "" : std::to_string(this->operator1->getIndex())) << std::endl;
         outputFile << "\tli $v0 4" << std::endl;
         outputFile << "\tsyscall" << std::endl;
     }
@@ -605,14 +605,12 @@ ICInstr* ICInstr::translateMips(std::ofstream& outputFile) const {
         outputFile << "\tsw $k0 -" << this->operator1->getMipsIndex() * 4 << "($sp)" << std::endl;
     }
     else if (this->instrType == ICInstrType::StoreArray) {
+        if (this->initVals.size() == 0) {
+            return nullptr;
+        }
         outputFile << "\tla $t1 " << this->operator1->getIdentifier() << std::endl;
-        for (int i = 0; i < this->operator1->getLength(); i++) {
-            if (i < this->initVals.size()) {
-                outputFile << "\tli $t0 " << this->initVals[i]->getValue() << std::endl;
-            }
-            else {
-                outputFile << "\tli $t0 0" << std::endl;
-            }
+        for (int i = 0; i < this->initVals.size(); i++) {
+            outputFile << "\tli $t0 " << this->initVals[i]->getValue() << std::endl;
             outputFile << "\tsw $t0 " << i * 4 << "($t1)" << std::endl;
         }
     }
